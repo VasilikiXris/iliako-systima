@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Παιχνίδι Μνήμης - Το Ηλιακό μας Σύστημα</title>
+<style>
+*{box-sizing:border-box}
+body{
+  margin:0; min-height:100vh; padding:24px 12px;
+  font-family:Arial,Helvetica,sans-serif; text-align:center; color:#fff;
+  background:linear-gradient(180deg,#02052b,#071b52 55%,#02030f);
+}
+h1{margin:0 0 8px;font-size:clamp(25px,5vw,38px)}
+.subtitle{font-size:18px;margin-bottom:8px}
+.info{font-size:17px;margin:8px 0 18px}
+#game{
+  max-width:760px;margin:auto;
+  display:grid;grid-template-columns:repeat(4,1fr);gap:14px;
+}
+.card{
+  aspect-ratio:1/1; perspective:900px; cursor:pointer;
+  min-width:0;
+}
+.inner{
+  width:100%;height:100%;position:relative;
+  transform-style:preserve-3d;transition:transform .55s;
+}
+.card.open .inner{transform:rotateY(180deg)}
+.front,.back{
+  position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+  border-radius:16px;backface-visibility:hidden;
+  box-shadow:0 5px 14px rgba(0,0,0,.35);padding:8px;
+}
+.back{background:#1769aa;font-size:clamp(30px,7vw,48px);border:3px solid #5eb5e8}
+.front{
+  background:#fff;color:#102a43;transform:rotateY(180deg);
+  font-size:clamp(17px,3vw,25px);font-weight:700;
+}
+.card.correct .front{background:#8ee28e;color:#073b07}
+button{
+  margin:22px 0 8px;padding:12px 24px;border:0;border-radius:12px;
+  background:#ffd54a;color:#222;font-size:18px;font-weight:700;cursor:pointer;
+}
+button:hover{filter:brightness(1.05)}
+#message{min-height:32px;font-size:22px;font-weight:700;margin-top:8px}
+@media(max-width:560px){
+  #game{grid-template-columns:repeat(3,1fr);gap:10px}
+  body{padding:18px 8px}
+}
+</style>
+</head>
+<body>
+<h1>🌌 Παιχνίδι Μνήμης</h1>
+<div class="subtitle">Το Ηλιακό μας Σύστημα — Ε΄ Δημοτικού</div>
+<div class="info">Βρες τα ζευγάρια: <b>Σύμβολο ↔ Όνομα</b></div>
+<div id="game"></div>
+<div id="message"></div>
+<button type="button" onclick="newGame()">🔄 Νέο παιχνίδι</button>
+
+<script>
+const pairs = [
+  ["☿","Ερμής"],
+  ["♀","Αφροδίτη"],
+  ["🌍","Γη"],
+  ["♂","Άρης"],
+  ["♃","Δίας"],
+  ["♄","Κρόνος"]
+];
+
+let first=null, second=null, locked=false, found=0;
+
+function newGame(){
+  const cards=[];
+  pairs.forEach((p,i)=>{
+    cards.push({id:i,text:p[0]});
+    cards.push({id:i,text:p[1]});
+  });
+  cards.sort(()=>Math.random()-0.5);
+  first=null; second=null; locked=false; found=0;
+  document.getElementById("message").textContent="";
+  const game=document.getElementById("game");
+  game.innerHTML="";
+  cards.forEach(c=>{
+    const card=document.createElement("div");
+    card.className="card";
+    card.dataset.id=c.id;
+    card.innerHTML='<div class="inner"><div class="front">'+c.text+
+                   '</div><div class="back">🌠</div></div>';
+    card.addEventListener("click",()=>flip(card));
+    game.appendChild(card);
+  });
+}
+
+function flip(card){
+  if(locked || card===first || card.classList.contains("correct") ||
+     card.classList.contains("open")) return;
+  card.classList.add("open");
+  if(!first){ first=card; return; }
+  second=card;
+  if(first.dataset.id===second.dataset.id){
+    first.classList.add("correct");
+    second.classList.add("correct");
+    found++;
+    first=null; second=null;
+    if(found===pairs.length){
+      document.getElementById("message").textContent=
+        "🎉 Μπράβο! Βρήκες και τα 6 ζευγάρια!";
+    }
+  }else{
+    locked=true;
+    setTimeout(()=>{
+      first.classList.remove("open");
+      second.classList.remove("open");
+      first=null; second=null; locked=false;
+    },1000);
+  }
+}
+newGame();
+</script>
+</body>
+</html>
